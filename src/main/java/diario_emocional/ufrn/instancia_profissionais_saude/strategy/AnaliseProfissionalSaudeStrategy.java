@@ -1,20 +1,30 @@
+
 package diario_emocional.ufrn.instancia_profissionais_saude.strategy;
 
 import diario_emocional.ufrn.framework.entity.AtividadeObrigatoria;
 import diario_emocional.ufrn.framework.entity.Avaliacao;
 import diario_emocional.ufrn.framework.entity.RelatoDia;
 import diario_emocional.ufrn.framework.entity.RelatoHigieneSono;
-import diario_emocional.ufrn.framework.enums.DiaSemana;
 import diario_emocional.ufrn.framework.strategy.AnaliseContextoStrategy;
+
 import org.springframework.stereotype.Component;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Locale;
+
 @Component
 public class AnaliseProfissionalSaudeStrategy
-        implements AnaliseContextoStrategy {
+        extends AnaliseContextoStrategy
+         {
+
+    private static final List<String> PALAVRAS_JORNADA =
+            List.of(
+                    "plantao",
+                    "turno",
+                    "jornada",
+                    "atendimento",
+                    "trabalho"
+            );
 
     @Override
     public String analisar(
@@ -22,145 +32,93 @@ public class AnaliseProfissionalSaudeStrategy
             List<RelatoDia> relatos,
             List<RelatoHigieneSono> relatosSono,
             List<? extends Avaliacao> avaliacoes,
-            LocalDate data
-    ) {
+            LocalDate data) {
+
         StringBuilder contexto = new StringBuilder();
-        boolean encontrou = false;
+
+        contexto.append("ANÁLISE DA ROTINA PROFISSIONAL DE SAÚDE\n");
+        contexto.append(
+                "Objetivo: relacionar jornadas profissionais, "
+                        + "sono, relatos e oportunidades de descanso.\n");
+
+        boolean encontrouJornada = false;
 
         LocalDate inicio = data.minusDays(6);
-
-        contexto.append("ANÁLISE DA ROTINA PROFISSIONAL\n");
 
         for (LocalDate dia = inicio;
              !dia.isAfter(data);
              dia = dia.plusDays(1)) {
 
-            final LocalDate diaJornada = dia;
-
             List<AtividadeObrigatoria> jornadas =
-                    atividades.stream()
-                            .filter(a -> Boolean.TRUE.equals(a.getAtivo()))
-                            .filter(a -> ehJornada(a.getTitulo()))
-                            .filter(a -> a.getDiasDaSemana() != null)
-                            .filter(a -> a.getDiasDaSemana().stream()
-                                    .anyMatch(d -> correspondeAoDia(
-                                            d, diaJornada.getDayOfWeek())))
-                            .toList();
+                    encontrarAtividadesDoDia(
+                            atividades, dia, PALAVRAS_JORNADA);
 
-            if (jornadas.isEmpty()) {
-                continue;
+            for (AtividadeObrigatoria jornada : jornadas) {
+                encontrouJornada = true;
+
+                LocalDate diaAnterior = dia.minusDays(1);
+                LocalDate diaSeguinte = dia.plusDays(1);
+
+                boolean jornadaAnterior =
+                        existeAtividadeNoDia(
+                                atividades, diaAnterior, PALAVRAS_JORNADA);
+
+                boolean jornadaSeguinte =
+                        existeAtividadeNoDia(
+                                atividades, diaSeguinte, PALAVRAS_JORNADA);
+
+                contexto.append("\n================================\n");
+                contexto.append("Data da jornada: ")
+                        .append(dia).append("\n");
+                contexto.append("Atividade: ")
+                        .append(jornada.getTitulo()).append("\n");
+                contexto.append("Horário: ")
+                        .append(jornada.getHoraInicio())
+                        .append(" - ")
+                        .append(jornada.getHoraFim())
+                        .append("\n");
+
+                contexto.append("Jornada em fim de semana: ")
+                        .append(ehFimDeSemana(dia) ? "Sim" : "Não")
+                        .append("\n");
+
+                contexto.append("Jornada programada no dia anterior: ")
+                        .append(jornadaAnterior ? "Sim" : "Não")
+                        .append("\n");
+
+                contexto.append("Jornada programada no dia seguinte: ")
+                        .append(jornadaSeguinte ? "Sim" : "Não")
+                        .append("\n");
+
+                contexto.append("\n--- DIA ANTERIOR À JORNADA ---\n");
+                contexto.append(formatarRegistrosDia(
+                        diaAnterior, relatos, relatosSono));
+
+                contexto.append("\n--- DIA DA JORNADA ---\n");
+                contexto.append(formatarRegistrosDia(
+                        dia, relatos, relatosSono));
+
+                contexto.append("\n--- DIA POSTERIOR À JORNADA ---\n");
+                contexto.append(formatarRegistrosDia(
+                        diaSeguinte, relatos, relatosSono));
+
+                contexto.append(
+                        "\nOrientação de análise: observar possíveis "
+                                + "padrões de cansaço, alterações do sono e "
+                                + "disposição nos dias próximos à jornada. "
+                                + "Considerar se o trabalho ocorre no fim de "
+                                + "semana e se há jornadas consecutivas. "
+                                + "Não presumir que todo fim de semana seja "
+                                + "um dia de descanso do profissional.\n");
             }
-
-            LocalDate diaAnterior = diaJornada.minusDays(1);
-
-            boolean houveJornadaAnterior =
-                    atividades.stream()
-                            .filter(a -> Boolean.TRUE.equals(a.getAtivo()))
-                            .filter(a -> ehJornada(a.getTitulo()))
-                            .filter(a -> a.getDiasDaSemana() != null)
-                            .anyMatch(a -> a.getDiasDaSemana().stream()
-                                    .anyMatch(d -> correspondeAoDia(
-                                            d, diaAnterior.getDayOfWeek())));
-
-            List<RelatoDia> relatosDoDia =
-                    relatos.stream()
-                            .filter(r -> r.getDataRegistro()
-                                    .equals(diaJornada))
-                            .toList();
-
-            List<RelatoHigieneSono> sonosDoDia =
-                    relatosSono.stream()
-                            .filter(s -> s.getDataRegistro()
-                                    .equals(diaJornada))
-                            .toList();
-
-            encontrou = true;
-
-            contexto.append("\nData da jornada: ")
-                    .append(diaJornada)
-                    .append("\nJornadas programadas:\n");
-
-            jornadas.forEach(a ->
-                    contexto.append("- ")
-                            .append(a.getTitulo())
-                            .append("\n"));
-
-            contexto.append("Existe jornada programada no dia anterior: ")
-                    .append(houveJornadaAnterior ? "Sim" : "Não")
-                    .append("\n");
-
-            contexto.append("Relatos do dia:\n");
-
-            if (relatosDoDia.isEmpty()) {
-                contexto.append("Nenhum relato encontrado.\n");
-            }
-
-            relatosDoDia.forEach(r ->
-                    contexto.append(r.getTitulo())
-                            .append(" - ")
-                            .append(r.getConteudoHtml())
-                            .append("\n"));
-
-            adicionarSono(contexto, sonosDoDia);
         }
 
-        if (!encontrou) {
+        if (!encontrouJornada) {
             contexto.append(
-                    "Não foram encontradas jornadas profissionais "
-                            + "programadas no período."
-            );
+                    "\nNão foram encontradas jornadas profissionais "
+                            + "programadas no período.");
         }
 
         return contexto.toString();
-    }
-
-    private boolean ehJornada(String titulo) {
-        if (titulo == null) {
-            return false;
-        }
-
-        String texto = titulo.toLowerCase(Locale.ROOT);
-
-        return texto.contains("plantão")
-                || texto.contains("plantao")
-                || texto.contains("turno")
-                || texto.contains("jornada")
-                || texto.contains("atendimento");
-    }
-
-    private boolean correspondeAoDia(
-            DiaSemana dia,
-            DayOfWeek diaSemana
-    ) {
-        return switch (diaSemana) {
-            case MONDAY -> dia == DiaSemana.SEGUNDA;
-            case TUESDAY -> dia == DiaSemana.TERCA;
-            case WEDNESDAY -> dia == DiaSemana.QUARTA;
-            case THURSDAY -> dia == DiaSemana.QUINTA;
-            case FRIDAY -> dia == DiaSemana.SEXTA;
-            case SATURDAY -> dia == DiaSemana.SABADO;
-            case SUNDAY -> dia == DiaSemana.DOMINGO;
-        };
-    }
-
-    private void adicionarSono(
-            StringBuilder contexto,
-            List<RelatoHigieneSono> sonos
-    ) {
-        contexto.append("Sono associado à jornada:\n");
-
-        if (sonos.isEmpty()) {
-            contexto.append("Nenhum registro de sono encontrado.\n");
-            return;
-        }
-
-        sonos.forEach(s ->
-                contexto.append("Duração: ")
-                        .append(s.getDuracaoSonoMinutos() / 60.0)
-                        .append(" horas\nQualidade: ")
-                        .append(s.getQualidadeSono())
-                        .append("\nDisposição: ")
-                        .append(s.getNivelDisposicao())
-                        .append("\n"));
     }
 }

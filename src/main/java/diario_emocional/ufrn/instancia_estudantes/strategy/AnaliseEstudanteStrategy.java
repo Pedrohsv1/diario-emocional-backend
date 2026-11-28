@@ -1,21 +1,31 @@
+
 package diario_emocional.ufrn.instancia_estudantes.strategy;
 
 import diario_emocional.ufrn.framework.entity.AtividadeObrigatoria;
 import diario_emocional.ufrn.framework.entity.Avaliacao;
 import diario_emocional.ufrn.framework.entity.RelatoDia;
 import diario_emocional.ufrn.framework.entity.RelatoHigieneSono;
-import diario_emocional.ufrn.framework.enums.DiaSemana;
+import diario_emocional.ufrn.framework.entity.Sentimento;
 import diario_emocional.ufrn.framework.strategy.AnaliseContextoStrategy;
 import diario_emocional.ufrn.instancia_estudantes.entity.AvaliacaoEstudante;
+
 import org.springframework.stereotype.Component;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Locale;
-@Component
 
-public class AnaliseEstudanteStrategy implements AnaliseContextoStrategy {
+@Component
+public class AnaliseEstudanteStrategy
+        extends AnaliseContextoStrategy {
+
+    private static final List<String> PALAVRAS_ACADEMICAS =
+            List.of(
+                    "prova",
+                    "trabalho",
+                    "seminario",
+                    "entrega",
+                    "apresentacao"
+            );
 
     @Override
     public String analisar(
@@ -23,161 +33,129 @@ public class AnaliseEstudanteStrategy implements AnaliseContextoStrategy {
             List<RelatoDia> relatos,
             List<RelatoHigieneSono> relatosSono,
             List<? extends Avaliacao> avaliacoes,
-            LocalDate data
-    ) {
-        StringBuilder contexto = new StringBuilder();
-        boolean encontrou = false;
+            LocalDate data) {
 
-        LocalDate inicio = data.minusDays(6);
+        StringBuilder contexto = new StringBuilder();
 
         contexto.append("ANÁLISE DA ROTINA ACADÊMICA\n");
+        contexto.append(
+                "Objetivo: relacionar a preparação acadêmica "
+                        + "com os registros do dia anterior e do dia "
+                        + "da atividade.\n");
+
+        boolean encontrouAtividade = false;
+
+        LocalDate inicio = data.minusDays(6);
 
         for (LocalDate dia = inicio;
              !dia.isAfter(data);
              dia = dia.plusDays(1)) {
 
-            final LocalDate diaAtividade = dia;
+            List<AtividadeObrigatoria> atividadesDoDia =
+                    encontrarAtividadesDoDia(
+                            atividades, dia, PALAVRAS_ACADEMICAS);
 
-            List<AtividadeObrigatoria> atividadesAcademicas =
-                    atividades.stream()
-                            .filter(a -> Boolean.TRUE.equals(a.getAtivo()))
-                            .filter(a -> ehAtividadeAcademica(a.getTitulo()))
-                            .filter(a -> a.getDiasDaSemana() != null)
-                            .filter(a -> a.getDiasDaSemana().stream()
-                                    .anyMatch(d -> correspondeAoDia(
-                                            d, diaAtividade.getDayOfWeek())))
-                            .toList();
+            for (AtividadeObrigatoria atividade : atividadesDoDia) {
+                encontrouAtividade = true;
 
-            if (atividadesAcademicas.isEmpty()) {
-                continue;
+                contexto.append("\n================================\n");
+                contexto.append("Data da atividade: ")
+                        .append(dia).append("\n");
+                contexto.append("Atividade acadêmica: ")
+                        .append(atividade.getTitulo()).append("\n");
+
+                LocalDate diaAnterior = dia.minusDays(1);
+
+                contexto.append("\n--- DIA ANTERIOR À ATIVIDADE ---\n");
+                contexto.append(formatarRegistrosDia(
+                        diaAnterior, relatos, relatosSono));
+                contexto.append(formatarAvaliacoes(
+                        diaAnterior, avaliacoes));
+
+                contexto.append("\n--- DIA DA ATIVIDADE ---\n");
+                contexto.append(formatarRegistrosDia(
+                        dia, relatos, relatosSono));
+                contexto.append(formatarAvaliacoes(
+                        dia, avaliacoes));
+
+                contexto.append(
+                        "\nOrientação de análise: observar possíveis "
+                                + "padrões de preocupação antecipada, mudanças "
+                                + "no sono e diferenças entre os registros do "
+                                + "dia anterior e do dia da atividade. Não "
+                                + "presumir que a atividade causou os sentimentos.\n");
             }
-
-            LocalDate diaAnterior = diaAtividade.minusDays(1);
-
-            List<RelatoDia> relatosRelacionados =
-                    relatos.stream()
-                            .filter(r ->
-                                    r.getDataRegistro().equals(diaAnterior)
-                                            || r.getDataRegistro().equals(diaAtividade))
-                            .toList();
-
-            List<AvaliacaoEstudante> avaliacoesRelacionadas =
-                    avaliacoes.stream()
-                            .filter(AvaliacaoEstudante.class::isInstance)
-                            .map(AvaliacaoEstudante.class::cast)
-                            .filter(a -> a.getDataRegistro()
-                                    .equals(diaAtividade))
-                            .toList();
-
-            List<RelatoHigieneSono> sonoRelacionado =
-                    relatosSono.stream()
-                            .filter(s -> s.getDataRegistro()
-                                    .equals(diaAtividade))
-                            .toList();
-
-            encontrou = true;
-
-            contexto.append("\nData da atividade: ")
-                    .append(diaAtividade)
-                    .append("\nAtividades acadêmicas:\n");
-
-            atividadesAcademicas.forEach(a ->
-                    contexto.append("- ")
-                            .append(a.getTitulo())
-                            .append("\n"));
-
-            contexto.append("Relatos anteriores e do dia:\n");
-
-            if (relatosRelacionados.isEmpty()) {
-                contexto.append("Nenhum relato encontrado.\n");
-            }
-
-            relatosRelacionados.forEach(r ->
-                    contexto.append("Data: ")
-                            .append(r.getDataRegistro())
-                            .append("\nTítulo: ")
-                            .append(r.getTitulo())
-                            .append("\nConteúdo: ")
-                            .append(r.getConteudoHtml())
-                            .append("\n"));
-
-            contexto.append("Avaliações emocionais:\n");
-
-            if (avaliacoesRelacionadas.isEmpty()) {
-                contexto.append("Nenhuma avaliação encontrada.\n");
-            }
-
-            avaliacoesRelacionadas.forEach(a ->
-                    contexto.append("Sentimentos: ")
-                            .append(a.getSentimentos())
-                            .append("\nGatilhos: ")
-                            .append(a.getGatilhos())
-                            .append("\nTexto livre: ")
-                            .append(a.getTextoLivre())
-                            .append("\n"));
-
-            adicionarSono(contexto, sonoRelacionado);
         }
 
-        if (!encontrou) {
+        if (!encontrouAtividade) {
             contexto.append(
-                    "Não foram encontradas atividades acadêmicas "
-                            + "programadas no período."
-            );
+                    "\nNão foram encontradas atividades acadêmicas "
+                            + "programadas no período.");
         }
 
         return contexto.toString();
     }
 
-    private boolean ehAtividadeAcademica(String titulo) {
-        if (titulo == null) {
-            return false;
+    private String formatarAvaliacoes(
+            LocalDate dia,
+            List<? extends Avaliacao> avaliacoes) {
+
+        StringBuilder resultado = new StringBuilder();
+
+        List<AvaliacaoEstudante> avaliacoesDoDia =
+                avaliacoes.stream()
+                        .filter(AvaliacaoEstudante.class::isInstance)
+                        .map(AvaliacaoEstudante.class::cast)
+                        .filter(a -> a.getDataRegistro().equals(dia))
+                        .toList();
+
+        if (avaliacoesDoDia.isEmpty()) {
+            return "Avaliação emocional: não registrada.\n";
         }
 
-        String texto = titulo.toLowerCase(Locale.ROOT);
+        for (AvaliacaoEstudante avaliacao : avaliacoesDoDia) {
+            resultado.append("Avaliação emocional:\n");
+            resultado.append("- Nota do dia: ")
+                    .append(avaliacao.getAvaliacaoDia())
+                    .append("\n");
 
-        return texto.contains("prova")
-                || texto.contains("trabalho")
-                || texto.contains("seminário")
-                || texto.contains("seminario")
-                || texto.contains("entrega")
-                || texto.contains("apresentação")
-                || texto.contains("apresentacao");
-    }
+            resultado.append("- Sentimentos:\n");
 
-    private boolean correspondeAoDia(
-            DiaSemana dia,
-            DayOfWeek diaSemana
-    ) {
-        return switch (diaSemana) {
-            case MONDAY -> dia == DiaSemana.SEGUNDA;
-            case TUESDAY -> dia == DiaSemana.TERCA;
-            case WEDNESDAY -> dia == DiaSemana.QUARTA;
-            case THURSDAY -> dia == DiaSemana.QUINTA;
-            case FRIDAY -> dia == DiaSemana.SEXTA;
-            case SATURDAY -> dia == DiaSemana.SABADO;
-            case SUNDAY -> dia == DiaSemana.DOMINGO;
-        };
-    }
+            List<Sentimento> sentimentos =
+                    avaliacao.getSentimentos();
 
-    private void adicionarSono(
-            StringBuilder contexto,
-            List<RelatoHigieneSono> sonos
-    ) {
-        contexto.append("Sono associado à atividade:\n");
+            if (sentimentos == null || sentimentos.isEmpty()) {
+                resultado.append("  Nenhum sentimento registrado.\n");
+            } else {
+                for (Sentimento sentimento : sentimentos) {
+                    resultado.append("  - ")
+                            .append(sentimento.getSentimento())
+                            .append(" (intensidade: ")
+                            .append(sentimento.getIntensidade())
+                            .append("/5)\n");
+                }
+            }
 
-        if (sonos.isEmpty()) {
-            contexto.append("Nenhum registro de sono encontrado.\n");
-            return;
+            resultado.append("- Gatilhos:\n");
+
+            if (avaliacao.getGatilhos() == null
+                    || avaliacao.getGatilhos().isEmpty()) {
+                resultado.append("  Nenhum gatilho registrado.\n");
+            } else {
+                avaliacao.getGatilhos().forEach(gatilho ->
+                        resultado.append("  - ")
+                                .append(gatilho)
+                                .append("\n"));
+            }
+
+            if (avaliacao.getTextoLivre() != null
+                    && !avaliacao.getTextoLivre().isBlank()) {
+                resultado.append("- Texto livre: ")
+                        .append(avaliacao.getTextoLivre())
+                        .append("\n");
+            }
         }
 
-        sonos.forEach(s ->
-                contexto.append("Duração: ")
-                        .append(s.getDuracaoSonoMinutos() / 60.0)
-                        .append(" horas\nQualidade: ")
-                        .append(s.getQualidadeSono())
-                        .append("\nDisposição: ")
-                        .append(s.getNivelDisposicao())
-                        .append("\n"));
+        return resultado.toString();
     }
 }

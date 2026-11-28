@@ -131,7 +131,7 @@ public class IAService {
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(
-                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="
+                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key="
                                 + apiKey
                 ))
                 .header(
@@ -228,7 +228,7 @@ public class IAService {
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(
-                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="
+                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key="
                                 + apiKey
                 ))
                 .header(

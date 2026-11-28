@@ -25,7 +25,17 @@ public class SugestoesEstudantePromptTemplate extends PromptTemplate {
 
                 Use o contexto acadêmico analisado como orientação para
                 relacionar relatos, sono, atividades e avaliações de
-                sentimentos.
+                sentimentos. Quando houver informações suficientes,
+                considere também demandas típicas da vida universitária,
+                como organização dos estudos, acompanhamento de disciplinas,
+                trabalhos e prazos, participação em aulas e conciliação
+                entre atividades acadêmicas e descanso.
+
+                Priorize aspectos concretos mencionados pelo estudante e
+                proponha passos pequenos que possam ser realizados hoje.
+                As três sugestões devem abordar ações diferentes e não
+                precisam ser todas acadêmicas: inclua bem-estar ou descanso
+                quando isso fizer sentido para o contexto registrado.
 
                 Não presuma provas, dificuldades acadêmicas ou hábitos
                 que não tenham sido registrados.
@@ -59,22 +69,22 @@ public class SugestoesEstudantePromptTemplate extends PromptTemplate {
     @Override
     protected String retornoJson() {
         return """
-                Retorne somente um objeto JSON válido, sem Markdown
-                ou texto externo, no formato:
+                Retorne somente um objeto JSON válido, sem Markdown ou
+                texto externo, com esta estrutura e exatamente 3 itens:
 
                 {
                   "sugestoes": [
                     {
-                      "acao": "Ação prática.",
-                      "motivo": "Motivo personalizado."
+                      "acao": "Reserve 25 minutos para avançar em uma etapa do trabalho de uma disciplina.",
+                      "motivo": "Dividir o trabalho em etapas pode ajudar a começar."
                     },
                     {
-                      "acao": "Outra ação prática.",
-                      "motivo": "Outro motivo personalizado."
+                      "acao": "Revise as anotações de uma aula e registre uma dúvida para esclarecer.",
+                      "motivo": "Anotar dúvidas pode facilitar a retomada do conteúdo."
                     },
                     {
-                      "acao": "Uma terceira ação prática.",
-                      "motivo": "Um terceiro motivo personalizado."
+                      "acao": "Planeje uma pausa entre os períodos de estudo de hoje.",
+                      "motivo": "Uma pausa pode contribuir para uma rotina de estudos mais equilibrada."
                     }
                   ]
                 }
