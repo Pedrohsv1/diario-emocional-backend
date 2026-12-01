@@ -1,6 +1,5 @@
 package diario_emocional.ufrn.instancia_estudantes.service;
 
-import diario_emocional.ufrn.framework.dto.SugestaoDTO;
 import diario_emocional.ufrn.framework.entity.AtividadeObrigatoria;
 import diario_emocional.ufrn.framework.entity.RelatoDia;
 import diario_emocional.ufrn.framework.entity.RelatoHigieneSono;
@@ -118,15 +117,6 @@ public class SugestoesEstudanteService extends SugestaoService {
         System.out.println("Contexto analisado: " + contextoAnalisado);
 
         return template.montarPrompt();
-    }
-
-    @Override
-    protected void validarSugestoes(List<SugestaoDTO> sugestoes) {
-        if (sugestoes.size() != 3) {
-            throw new IllegalStateException(
-                    "A IA não retornou exatamente 3 sugestões para o estudante."
-            );
-        }
     }
 
     private void validarContexto(

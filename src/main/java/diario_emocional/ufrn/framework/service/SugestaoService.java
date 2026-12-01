@@ -38,7 +38,12 @@ public abstract class SugestaoService {
 
     protected abstract String criarPromptComContexto(Long usuarioId, LocalDate data);
 
-    protected void validarSugestoes(List<SugestaoDTO> sugestoes) {
+    protected final void validarSugestoes(List<SugestaoDTO> sugestoes) {
+        if (sugestoes == null || sugestoes.size() != 3) {
+            throw new IllegalStateException(
+                    "A IA não retornou exatamente 3 sugestões."
+            );
+        }
     }
 
     public Solicitacao criarSolicitacao(Long usuarioId, LocalDate data)
