@@ -37,6 +37,14 @@ public class SugestoesEstudantePromptTemplate extends PromptTemplate {
                 precisam ser todas acadêmicas: inclua bem-estar ou descanso
                 quando isso fizer sentido para o contexto registrado.
 
+                Misture sugestões personalizadas com base em dados específicos
+                do contexto analisado — como uma atividade, data, sentimento,
+                gatilho ou registro de sono — e sugestões práticas mais gerais
+                que façam sentido para estudantes. Você pode mencionar dados
+                do contexto quando isso tornar a sugestão mais útil, mas não
+                precisa citá-los explicitamente. Evite fórmulas repetitivas,
+                como "há registros de". Não invente situações ou hábitos.
+
                 Não presuma provas, dificuldades acadêmicas ou hábitos
                 que não tenham sido registrados.
 
@@ -70,21 +78,25 @@ public class SugestoesEstudantePromptTemplate extends PromptTemplate {
     protected String retornoJson() {
         return """
                 Retorne somente um objeto JSON válido, sem Markdown ou
-                texto externo, com esta estrutura e exatamente 3 itens:
+                texto externo, com exatamente 3 sugestões. O JSON abaixo é
+                um exemplo plausível para esta instância: use-o apenas como
+                referência de formato e estilo. Não copie as ações ou os
+                motivos; varie a forma de personalizar e inclua sugestões
+                gerais pertinentes quando fizer sentido.
 
                 {
                   "sugestoes": [
                     {
-                      "acao": "Reserve 25 minutos para avançar em uma etapa do trabalho de uma disciplina.",
-                      "motivo": "Dividir o trabalho em etapas pode ajudar a começar."
+                      "acao": "Como há uma atividade acadêmica registrada para amanhã, escolha hoje uma etapa pequena para preparar.",
+                      "motivo": "Dividir uma tarefa em etapas pode tornar mais fácil começar."
                     },
                     {
-                      "acao": "Revise as anotações de uma aula e registre uma dúvida para esclarecer.",
-                      "motivo": "Anotar dúvidas pode facilitar a retomada do conteúdo."
+                      "acao": "Se a preocupação com os estudos aparecer hoje, anote o que está ao seu alcance resolver primeiro.",
+                      "motivo": "Escolher uma prioridade pode deixar o próximo passo mais claro."
                     },
                     {
-                      "acao": "Planeje uma pausa entre os períodos de estudo de hoje.",
-                      "motivo": "Uma pausa pode contribuir para uma rotina de estudos mais equilibrada."
+                      "acao": "Inclua uma pausa breve entre as atividades do dia.",
+                      "motivo": "Uma pausa pode fazer parte de uma rotina mais equilibrada."
                     }
                   ]
                 }

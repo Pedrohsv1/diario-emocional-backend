@@ -26,6 +26,15 @@ public class SugestoesProfissionalSaudePromptTemplate extends PromptTemplate {
                 ações pessoais fora do trabalho, quando fizer sentido para
                 o contexto.
 
+                Misture sugestões personalizadas com base em dados específicos
+                do contexto analisado — como o título ou horário de uma jornada,
+                jornadas próximas, disposição, sono ou um relato — e sugestões
+                práticas mais gerais pertinentes ao bem-estar profissional.
+                Você pode mencionar dados do contexto quando isso tornar a
+                sugestão mais útil, mas não precisa citá-los explicitamente.
+                Evite fórmulas repetitivas, como "há registros de". Não invente
+                situações ou condições de trabalho para personalizar a resposta.
+
                 Não presuma especialidade, local de trabalho, tipo de
                 atendimento, sobrecarga ou estado emocional. Não recomende
                 condutas clínicas, tratamentos ou decisões profissionais.
@@ -58,21 +67,25 @@ public class SugestoesProfissionalSaudePromptTemplate extends PromptTemplate {
     protected String retornoJson() {
         return """
                 Retorne somente um objeto JSON válido, sem Markdown ou texto
-                externo, com esta estrutura e exatamente 3 itens:
+                externo, com exatamente 3 sugestões. O JSON abaixo é um
+                exemplo plausível para esta instância: use-o apenas como
+                referência de formato e estilo. Não copie as ações ou os
+                motivos; varie a forma de personalizar e inclua sugestões
+                gerais pertinentes quando fizer sentido.
 
                 {
                   "sugestoes": [
                     {
-                      "acao": "Reserve um momento para registrar como se sentiu após a jornada.",
-                      "motivo": "O registro pode ajudar a perceber padrões na sua rotina."
+                      "acao": "Como há uma jornada registrada das 08h às 16h, pense em uma pausa possível durante o dia, se sua rotina permitir.",
+                      "motivo": "Um planejamento flexível pode ajudar a conciliar as atividades do dia."
                     },
                     {
-                      "acao": "Planeje uma pausa possível entre as atividades de hoje.",
-                      "motivo": "Uma pausa pode contribuir para equilibrar os compromissos do dia."
+                      "acao": "Se o registro indicar sono insuficiente, observe como está sua disposição antes de organizar compromissos pessoais.",
+                      "motivo": "Respeitar seu ritmo pode ser um jeito de cuidar do bem-estar."
                     },
                     {
-                      "acao": "Escolha uma atividade pessoal simples para fazer após o trabalho.",
-                      "motivo": "Um momento pessoal pode ajudar a separar a jornada do restante do dia."
+                      "acao": "Ao fim do expediente, reserve alguns minutos para uma atividade pessoal de sua escolha.",
+                      "motivo": "Um momento pessoal pode ajudar a marcar a transição entre trabalho e descanso."
                     }
                   ]
                 }
