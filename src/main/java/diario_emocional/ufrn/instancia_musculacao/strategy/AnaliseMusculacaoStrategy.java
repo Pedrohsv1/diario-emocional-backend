@@ -6,6 +6,7 @@ import diario_emocional.ufrn.framework.entity.Avaliacao;
 import diario_emocional.ufrn.framework.entity.RelatoDia;
 import diario_emocional.ufrn.framework.entity.RelatoHigieneSono;
 import diario_emocional.ufrn.framework.strategy.AnaliseContextoStrategy;
+import diario_emocional.ufrn.instancia_musculacao.entity.AvaliacaoMusculacao;
 
 import org.springframework.stereotype.Component;
 
@@ -79,10 +80,13 @@ public class AnaliseMusculacaoStrategy
                 contexto.append("\n--- DIA DO TREINO ---\n");
                 contexto.append(formatarRegistrosDia(
                         dia, relatos, relatosSono));
+                contexto.append(formatarAvaliacoes(dia, avaliacoes));
 
                 contexto.append("\n--- DIA POSTERIOR AO TREINO ---\n");
                 contexto.append(formatarRegistrosDia(
                         diaSeguinte, relatos, relatosSono));
+                contexto.append(formatarAvaliacoes(
+                        diaSeguinte, avaliacoes));
 
                 contexto.append(
                         "\nOrientação de análise: comparar os registros "
@@ -104,5 +108,62 @@ public class AnaliseMusculacaoStrategy
 
         return contexto.toString();
     }
-    }
 
+    private String formatarAvaliacoes(
+            LocalDate dia,
+            List<? extends Avaliacao> avaliacoes) {
+
+        StringBuilder resultado = new StringBuilder();
+
+        List<AvaliacaoMusculacao> avaliacoesDoDia =
+                avaliacoes.stream()
+                        .filter(AvaliacaoMusculacao.class::isInstance)
+                        .map(AvaliacaoMusculacao.class::cast)
+                        .filter(a -> a.getDataRegistro().equals(dia))
+                        .toList();
+
+        if (avaliacoesDoDia.isEmpty()) {
+            return "Avaliação de musculação: não registrada.\n";
+        }
+
+        for (AvaliacaoMusculacao avaliacao : avaliacoesDoDia) {
+            resultado.append("Avaliação de musculação:\n");
+            resultado.append("- Nota do dia: ")
+                    .append(avaliacao.getAvaliacaoDia())
+                    .append("\n");
+            resultado.append("- Duração do treino: ")
+                    .append(avaliacao.getTempoTreinoMinutos())
+                    .append(" minutos\n");
+            resultado.append("- Intensidade do treino: ")
+                    .append(avaliacao.getIntensidadeTreino())
+                    .append("\n");
+            resultado.append("- Motivadores:\n");
+
+            if (avaliacao.getMotivadores() == null
+                    || avaliacao.getMotivadores().isEmpty()) {
+                resultado.append("  Nenhum motivador registrado.\n");
+            } else {
+                avaliacao.getMotivadores().forEach(motivador ->
+                        resultado.append("  - ")
+                                .append(motivador)
+                                .append("\n"));
+            }
+
+            resultado.append("- Disposição pós-treino: ")
+                    .append(avaliacao.getDisposicaoPosTreino())
+                    .append("/5\n");
+            resultado.append("- Qualidade da alimentação: ")
+                    .append(avaliacao.getQualidadeAlimentacao())
+                    .append("/5\n");
+
+            if (avaliacao.getTextoLivre() != null
+                    && !avaliacao.getTextoLivre().isBlank()) {
+                resultado.append("- Texto livre: ")
+                        .append(avaliacao.getTextoLivre())
+                        .append("\n");
+            }
+        }
+
+        return resultado.toString();
+    }
+}

@@ -7,6 +7,8 @@ import diario_emocional.ufrn.framework.entity.RelatoHigieneSono;
 import diario_emocional.ufrn.framework.exception.ResourceNotFoundException;
 import diario_emocional.ufrn.framework.prompts.PromptTemplate;
 import diario_emocional.ufrn.framework.repository.AtividadeObrigatoriaRepository;
+import diario_emocional.ufrn.instancia_profissionais_saude.entity.AvaliacaoProfissionalSaude;
+import diario_emocional.ufrn.instancia_profissionais_saude.repository.AvaliacaoProfissionalSaudeRepository;
 import diario_emocional.ufrn.framework.repository.RelatoDiaRepository;
 import diario_emocional.ufrn.framework.repository.RelatoHigieneSonoRepository;
 import diario_emocional.ufrn.framework.repository.SolicitacaoRepository;
@@ -28,6 +30,7 @@ public class SugestoesProfissionalSaudeService extends SugestaoService {
     private final RelatoDiaRepository relatoDiaRepository;
     private final RelatoHigieneSonoRepository relatoHigieneSonoRepository;
     private final AtividadeObrigatoriaRepository atividadeObrigatoriaRepository;
+    private final AvaliacaoProfissionalSaudeRepository avaliacaoProfissionalSaudeRepository;
     private final AnaliseProfissionalSaudeStrategy analiseProfissionalSaudeStrategy;
 
     public SugestoesProfissionalSaudeService(
@@ -38,12 +41,15 @@ public class SugestoesProfissionalSaudeService extends SugestaoService {
             RelatoDiaRepository relatoDiaRepository,
             RelatoHigieneSonoRepository relatoHigieneSonoRepository,
             AtividadeObrigatoriaRepository atividadeObrigatoriaRepository,
+            AvaliacaoProfissionalSaudeRepository avaliacaoProfissionalSaudeRepository,
             AnaliseProfissionalSaudeStrategy analiseProfissionalSaudeStrategy
     ) {
         super(iaService, objectMapper, solicitacaoRepository, usuarioRepository);
         this.relatoDiaRepository = relatoDiaRepository;
         this.relatoHigieneSonoRepository = relatoHigieneSonoRepository;
         this.atividadeObrigatoriaRepository = atividadeObrigatoriaRepository;
+        this.avaliacaoProfissionalSaudeRepository =
+                avaliacaoProfissionalSaudeRepository;
         this.analiseProfissionalSaudeStrategy =
                 analiseProfissionalSaudeStrategy;
     }
@@ -63,11 +69,12 @@ public class SugestoesProfissionalSaudeService extends SugestaoService {
                 atividadeObrigatoriaRepository
                         .findAllByUsuario_IdAndAtivoTrue(usuarioId);
 
-        validarContexto(relatos, relatosSono, atividades);
+        List<AvaliacaoProfissionalSaude> avaliacoes =
+                avaliacaoProfissionalSaudeRepository
+                        .findAllByUsuario_IdAndDataRegistroBetween(
+                                usuarioId, dataInicial, data);
 
-        // Esta instância ainda não possui avaliação própria; a estratégia atual não a
-        // utiliza.
-        List<Avaliacao> avaliacoes = List.of();
+        validarContexto(relatos, relatosSono, atividades, avaliacoes);
         String contextoAnalisado = analiseProfissionalSaudeStrategy.analisar(
                 atividades, relatos, relatosSono, avaliacoes, data);
         PromptTemplate template =
@@ -78,7 +85,8 @@ public class SugestoesProfissionalSaudeService extends SugestaoService {
     private void validarContexto(
             List<RelatoDia> relatos,
             List<RelatoHigieneSono> relatosSono,
-            List<AtividadeObrigatoria> atividades
+            List<AtividadeObrigatoria> atividades,
+            List<AvaliacaoProfissionalSaude> avaliacoes
     ) {
         List<String> erros = new ArrayList<>();
 
@@ -91,6 +99,10 @@ public class SugestoesProfissionalSaudeService extends SugestaoService {
         }
         if (atividades.isEmpty()) {
             erros.add("Não existe nenhuma atividade obrigatória cadastrada.");
+        }
+        if (avaliacoes.isEmpty()) {
+            erros.add(
+                    "Não existe nenhuma avaliação de profissional de saúde nos últimos 7 dias.");
         }
         if (!erros.isEmpty()) {
             throw new ResourceNotFoundException(String.join(" ", erros));
