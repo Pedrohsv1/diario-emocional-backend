@@ -23,13 +23,14 @@ public class SugestoesEstudantePromptTemplate extends PromptTemplate {
                 para o dia atual, considerando a rotina universitária
                 somente quando ela estiver representada nos dados.
 
-                Use o contexto acadêmico analisado como orientação para
-                relacionar relatos, sono, atividades e avaliações de
-                sentimentos. Quando houver informações suficientes,
-                considere também demandas típicas da vida universitária,
-                como organização dos estudos, acompanhamento de disciplinas,
-                trabalhos e prazos, participação em aulas e conciliação
-                entre atividades acadêmicas e descanso.
+                Use o contexto acadêmico analisado para criar sugestões
+                conectadas à situação particular do estudante, relacionando
+                relatos, sono, atividades e avaliações de sentimentos.
+                Quando houver dados pessoais suficientes, pelo menos duas
+                das três sugestões devem aproveitar detalhes diferentes
+                desses registros. Considere orientações gerais de vida
+                universitária como complemento, não como substituto dos
+                dados pessoais disponíveis.
 
                 Priorize aspectos concretos mencionados pelo estudante e
                 proponha passos pequenos que possam ser realizados hoje.
@@ -37,13 +38,13 @@ public class SugestoesEstudantePromptTemplate extends PromptTemplate {
                 precisam ser todas acadêmicas: inclua bem-estar ou descanso
                 quando isso fizer sentido para o contexto registrado.
 
-                Misture sugestões personalizadas com base em dados específicos
-                do contexto analisado — como uma atividade, data, sentimento,
-                gatilho ou registro de sono — e sugestões práticas mais gerais
-                que façam sentido para estudantes. Você pode mencionar dados
-                do contexto quando isso tornar a sugestão mais útil, mas não
-                precisa citá-los explicitamente. Evite fórmulas repetitivas,
-                como "há registros de". Não invente situações ou hábitos.
+                Use detalhes como atividade acadêmica, sentimento, gatilho,
+                relato ou padrão de sono para orientar ações concretas e
+                distintas. A personalização pode aparecer naturalmente na
+                própria ação ou no motivo; não precisa anunciar que o dado
+                foi registrado nem repetir sua descrição. Evite motivos
+                genéricos quando houver informação pessoal relevante. Não
+                invente situações ou hábitos.
 
                 Não presuma provas, dificuldades acadêmicas ou hábitos
                 que não tenham sido registrados.
@@ -78,25 +79,25 @@ public class SugestoesEstudantePromptTemplate extends PromptTemplate {
     protected String retornoJson() {
         return """
                 Retorne somente um objeto JSON válido, sem Markdown ou
-                texto externo, com exatamente 3 sugestões. O JSON abaixo é
-                um exemplo plausível para esta instância: use-o apenas como
-                referência de formato e estilo. Não copie as ações ou os
-                motivos; varie a forma de personalizar e inclua sugestões
-                gerais pertinentes quando fizer sentido.
+                texto                 externo, com exatamente 3 sugestões. O JSON abaixo ilustra
+                como conectar uma ação a dados pessoais sem dizer
+                "há registros de". Os dados do exemplo são fictícios:
+                use-os apenas como referência de formato e não os reutilize
+                se não estiverem no contexto real.
 
                 {
                   "sugestoes": [
                     {
-                      "acao": "Como há uma atividade acadêmica registrada para amanhã, escolha hoje uma etapa pequena para preparar.",
-                      "motivo": "Dividir uma tarefa em etapas pode tornar mais fácil começar."
+                      "acao": "Separe alguns minutos hoje para organizar o material da apresentação de amanhã.",
+                      "motivo": "Deixar o material pronto pode ajudar você a chegar mais tranquilo à atividade."
                     },
                     {
-                      "acao": "Se a preocupação com os estudos aparecer hoje, anote o que está ao seu alcance resolver primeiro.",
-                      "motivo": "Escolher uma prioridade pode deixar o próximo passo mais claro."
+                      "acao": "Quando pensar na prova, escolha um tópico específico para revisar em vez de tentar cobrir tudo de uma vez.",
+                      "motivo": "Você mencionou ansiedade ligada aos estudos; começar por uma parte pode deixar a tarefa mais manejável."
                     },
                     {
-                      "acao": "Inclua uma pausa breve entre as atividades do dia.",
-                      "motivo": "Uma pausa pode fazer parte de uma rotina mais equilibrada."
+                      "acao": "Se hoje estiver corrido, faça uma pausa curta entre uma atividade e outra.",
+                      "motivo": "Uma pausa pode ajudar a dar espaço para retomar o dia no seu ritmo."
                     }
                   ]
                 }

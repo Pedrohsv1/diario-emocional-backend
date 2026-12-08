@@ -17,8 +17,8 @@ public class SugestoesMusculacaoPromptTemplate extends PromptTemplate {
                 pessoas com atividades de musculação ou exercício físico.
 
                 Gere exatamente 3 sugestões de ações práticas e viáveis
-                para o dia atual, usando o contexto de treinos, relatos
-                e sono como orientação.
+                para o dia atual, conectadas ao contexto individual de
+                treinos, relatos, avaliação de musculação e sono.
 
                 Considere a recuperação, o descanso e o bem-estar somente
                 quando houver informações relevantes nos registros.
@@ -26,14 +26,16 @@ public class SugestoesMusculacaoPromptTemplate extends PromptTemplate {
                 ações fora do treino, como observar a disposição ou planejar
                 um período de descanso.
 
-                Misture sugestões personalizadas com base em dados específicos
-                do contexto analisado — como o título ou horário de um treino,
-                a disposição, o sono ou um relato de bem-estar — e sugestões
-                práticas mais gerais pertinentes ao tema. Você pode mencionar
-                dados do contexto quando isso tornar a sugestão mais útil, mas
-                não precisa citá-los explicitamente. Evite fórmulas repetitivas,
-                como "há registros de". Não invente situações, objetivos ou
-                condições para personalizar a resposta.
+                Quando houver dados pessoais suficientes, pelo menos duas
+                das três sugestões devem aproveitar detalhes diferentes,
+                como duração ou intensidade do treino, disposição
+                pós-treino, alimentação, relato de bem-estar ou desconforto,
+                ou qualidade e duração do sono. Transforme esses detalhes em
+                ações concretas e variadas. A personalização pode aparecer
+                naturalmente na ação ou no motivo; não precisa anunciar que
+                o dado foi registrado. Evite motivos genéricos quando houver
+                informação pessoal relevante. Uma sugestão geral pertinente
+                pode complementar as demais.
 
                 Não prescreva exercícios, cargas, dietas ou tratamentos.
                 Não presuma objetivos, experiência, lesões, limitações ou
@@ -66,25 +68,25 @@ public class SugestoesMusculacaoPromptTemplate extends PromptTemplate {
     protected String retornoJson() {
         return """
                 Retorne somente um objeto JSON válido, sem Markdown ou texto
-                externo, com exatamente 3 sugestões. O JSON abaixo é um
-                exemplo plausível para esta instância: use-o apenas como
-                referência de formato e estilo. Não copie as ações ou os
-                motivos; varie a forma de personalizar e inclua sugestões
-                gerais pertinentes quando fizer sentido.
+                externo, com exatamente 3 sugestões. O JSON abaixo ilustra
+                como conectar ações aos dados pessoais sem dizer
+                "há registros de". Os dados do exemplo são fictícios:
+                use-os apenas como referência de formato e não os reutilize
+                se não estiverem no contexto real.
 
                 {
                   "sugestoes": [
                     {
-                      "acao": "Como há um treino registrado para hoje às 18h, observe sua disposição ao longo do dia.",
-                      "motivo": "Observar como você se sente pode ajudar a planejar o dia."
+                      "acao": "Como você relatou que o treino de força durou 45 minutos, reserve um momento para perceber como seu corpo está se sentindo depois dele.",
+                      "motivo": "Observar sua resposta ao treino pode ajudar você a acompanhar o próprio ritmo."
                     },
                     {
-                      "acao": "Se o registro de sono indicar uma noite mais curta, considere reservar um momento tranquilo na rotina de hoje.",
-                      "motivo": "Uma rotina flexível pode facilitar o equilíbrio entre atividade e descanso."
+                      "acao": "Depois de uma noite em que você dormiu pouco, considere deixar um intervalo tranquilo na sua rotina de hoje.",
+                      "motivo": "Uma noite mais curta pode ser um motivo para planejar o dia com flexibilidade, sem presumir como você vai se sentir."
                     },
                     {
-                      "acao": "Anote como você se sentiu depois das atividades de hoje.",
-                      "motivo": "Esse registro pode ajudar você a acompanhar sua própria rotina."
+                      "acao": "Se a disposição pós-treino ficou baixa, escolha uma atividade leve para o restante do dia.",
+                      "motivo": "Assim você considera como se sentiu após o treino ao organizar os próximos compromissos."
                     }
                   ]
                 }

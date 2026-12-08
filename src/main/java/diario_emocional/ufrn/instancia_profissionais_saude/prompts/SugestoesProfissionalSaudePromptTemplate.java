@@ -17,8 +17,8 @@ public class SugestoesProfissionalSaudePromptTemplate extends PromptTemplate {
                 profissionais da área da saúde.
 
                 Gere exatamente 3 sugestões de ações práticas e viáveis
-                para o dia atual, usando os registros de jornada, relatos
-                e sono como orientação.
+                para o dia atual, conectadas ao contexto individual de
+                jornadas, relatos, avaliações profissionais e sono.
 
                 Considere descanso, disposição e organização da rotina
                 somente quando houver informações relevantes nos dados.
@@ -26,14 +26,17 @@ public class SugestoesProfissionalSaudePromptTemplate extends PromptTemplate {
                 ações pessoais fora do trabalho, quando fizer sentido para
                 o contexto.
 
-                Misture sugestões personalizadas com base em dados específicos
-                do contexto analisado — como o título ou horário de uma jornada,
-                jornadas próximas, disposição, sono ou um relato — e sugestões
-                práticas mais gerais pertinentes ao bem-estar profissional.
-                Você pode mencionar dados do contexto quando isso tornar a
-                sugestão mais útil, mas não precisa citá-los explicitamente.
-                Evite fórmulas repetitivas, como "há registros de". Não invente
-                situações ou condições de trabalho para personalizar a resposta.
+                Quando houver dados pessoais suficientes, pelo menos duas
+                das três sugestões devem aproveitar detalhes diferentes,
+                como horários ou jornadas próximas, duração do plantão,
+                nível de estresse, satisfação com o trabalho, relato pessoal
+                ou qualidade e duração do sono. Transforme esses detalhes em
+                ações concretas e variadas, sem prescrever condutas clínicas
+                ou decisões de trabalho. A personalização pode aparecer
+                naturalmente na ação ou no motivo; não precisa anunciar que
+                o dado foi registrado. Evite motivos genéricos quando houver
+                informação pessoal relevante. Uma sugestão geral pertinente
+                pode complementar as demais.
 
                 Não presuma especialidade, local de trabalho, tipo de
                 atendimento, sobrecarga ou estado emocional. Não recomende
@@ -67,25 +70,25 @@ public class SugestoesProfissionalSaudePromptTemplate extends PromptTemplate {
     protected String retornoJson() {
         return """
                 Retorne somente um objeto JSON válido, sem Markdown ou texto
-                externo, com exatamente 3 sugestões. O JSON abaixo é um
-                exemplo plausível para esta instância: use-o apenas como
-                referência de formato e estilo. Não copie as ações ou os
-                motivos; varie a forma de personalizar e inclua sugestões
-                gerais pertinentes quando fizer sentido.
+                externo, com exatamente 3 sugestões. O JSON abaixo ilustra
+                como conectar ações aos dados pessoais sem dizer
+                "há registros de". Os dados do exemplo são fictícios:
+                use-os apenas como referência de formato e não os reutilize
+                se não estiverem no contexto real.
 
                 {
                   "sugestoes": [
                     {
-                      "acao": "Como há uma jornada registrada das 08h às 16h, pense em uma pausa possível durante o dia, se sua rotina permitir.",
-                      "motivo": "Um planejamento flexível pode ajudar a conciliar as atividades do dia."
+                      "acao": "Como sua jornada termina às 16h, escolha algo simples e pessoal para fazer depois do expediente.",
+                      "motivo": "Uma transição que combine com você pode ajudar a separar o tempo de trabalho do tempo pessoal."
                     },
                     {
-                      "acao": "Se o registro indicar sono insuficiente, observe como está sua disposição antes de organizar compromissos pessoais.",
-                      "motivo": "Respeitar seu ritmo pode ser um jeito de cuidar do bem-estar."
+                      "acao": "Você comentou que dormiu pouco antes do plantão; se possível, mantenha flexível um compromisso pessoal após a jornada.",
+                      "motivo": "Levar em conta o descanso relatado pode ajudar a planejar o restante do dia com realismo."
                     },
                     {
-                      "acao": "Ao fim do expediente, reserve alguns minutos para uma atividade pessoal de sua escolha.",
-                      "motivo": "Um momento pessoal pode ajudar a marcar a transição entre trabalho e descanso."
+                      "acao": "Se o estresse do plantão foi alto, reserve alguns minutos para uma atividade tranquila que você escolha.",
+                      "motivo": "Um momento escolhido por você pode ser uma forma de acolher como se sentiu, sem precisar resolver tudo agora."
                     }
                   ]
                 }
